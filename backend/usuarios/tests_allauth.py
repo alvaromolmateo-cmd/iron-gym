@@ -46,3 +46,22 @@ class AllauthTests(TestCase):
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password(nueva))
         self.assertFalse(self.user.check_password(self.password))
+
+    # UD5.5 - Alta, logout, nuevo acceso y recuperación para una cuenta recién creada.
+    def test_alta_activa_y_recuperacion(self):
+        email = 'alta@example.com'
+        respuesta = self.client.post(reverse('account_signup'), {
+            'email': email, 'password1': self.password, 'password2': self.password,
+        })
+        self.assertRedirects(respuesta, reverse('panel'))
+        user = MyUser.objects.get(email=email)
+        self.assertTrue(user.is_active and user.activo)
+        self.assertTrue(user.check_password(self.password))
+        self.client.post(reverse('account_logout'))
+        respuesta = self.client.post(reverse('account_login'), {'login': email, 'password': self.password})
+        self.assertRedirects(respuesta, reverse('panel'))
+        self.client.post(reverse('account_logout'))
+        mail.outbox.clear()
+        self.client.post(reverse('account_reset_password'), {'email': email})
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [email])

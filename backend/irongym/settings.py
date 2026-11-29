@@ -11,11 +11,14 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 import os
+from dotenv import load_dotenv
 # UD4.4a - Etiqueta de los mensajes de error compatible con Bootstrap.
 from django.contrib.messages import constants as messages
 
 # UD3.2e - Directorio base y rutas con os.path, siguiendo los apuntes.
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# UD5.5 - Credenciales locales fuera del repositorio; variables del sistema tienen prioridad.
+load_dotenv(os.path.join(BASE_DIR, '.env'))
 
 
 # Quick-start development settings - unsuitable for production
@@ -166,8 +169,19 @@ ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
 ACCOUNT_USER_MODEL_USERNAME_FIELD = None
 ACCOUNT_EMAIL_VERIFICATION = 'none'
 ACCOUNT_LOGOUT_REDIRECT_URL = 'home'
-# UD5.4 - Correo de desarrollo; el envío real se configura en UD5.5.
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+# UD5.5 - El alta de Allauth debe activar MyUser, cuyos valores por defecto son False.
+ACCOUNT_ADAPTER = 'usuarios.adapter.IronGymAccountAdapter'
+# UD5.5 - Envío SMTP configurado sin incluir contraseñas en el código.
+# Fuente: https://docs.djangoproject.com/en/5.2/topics/email/
+EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+EMAIL_HOST = os.getenv('EMAIL_HOST', '')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'true').lower() == 'true'
+EMAIL_USE_SSL = os.getenv('EMAIL_USE_SSL', 'false').lower() == 'true'
+EMAIL_TIMEOUT = 20
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL') or EMAIL_HOST_USER or 'webmaster@localhost'
 
 # UD4.4a - Configuración necesaria para los errores de UD4.2f y UD4.2g.
 MESSAGE_TAGS = {messages.ERROR: 'danger'}
