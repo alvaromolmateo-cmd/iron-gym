@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -e
+
+# Ejecutar desde la raiz del proyecto: ./dev-services start|stop|restart
+case "${1:-}" in
+    start)
+        docker compose up -d
+        ;;
+    stop)
+        docker compose stop
+        ;;
+    restart)
+        docker compose stop
+        docker compose up -d
+        ;;
+    *)
+        docker compose --help
+        exit 2
+        ;;
+esac
